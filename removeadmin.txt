@@ -1,0 +1,5 @@
+﻿#!/bin/sh
+
+U=`who |grep console| awk '{print $1}'`
+
+dseditgroup -o edit -d $U -t user admin

@@ -1,0 +1,19 @@
+﻿#!/bin/bash
+
+# Downloads the latest iTerm from iterm2.com and installs it, then removes the installer from the tmp directory
+
+iTermURL=https://iterm2.com/downloads/stable/latest
+
+curl -L $iTermURL -o /tmp/iTermLatest.zip
+unzip /tmp/iTermLatest.zip -d /tmp/iTermLatest/
+
+# Install iTerm 2 to /Applications folder
+cp -R /tmp/iTermLatest/iTerm.app /Applications
+
+# Clean Up
+
+rm -f /tmp/iTermLatest.app.zip
+rm -Rf /tmp/iTermLatest/
+
+
+exit 0

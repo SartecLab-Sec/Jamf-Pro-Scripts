@@ -1,0 +1,85 @@
+﻿#!/bin/bash
+
+# This script is intended to be used with JAMF Self Service. It will enable SecureToken for the currently logged in user account
+# and either add it to the list of to FileVault enabled users or enable FileVault using a Personal Recovery Key.
+
+# Your policy must include script parameters for a SecureToken enabled administrator username and password. For more information
+# on using script parameters, please see https://www.jamf.com/jamf-nation/articles/146/script-parameters.
+
+loggedInUser=$(scutil <<< "show State:/Users/ConsoleUser" | awk '/Name :/ && ! /loginwindow/ { print $3 }')
+loggedInUID=$(/usr/bin/id -u "$loggedInUser")
+title="Enable FileVault Encryption"
+jamfHelper="/Library/Application Support/JAMF/bin/jamfHelper.app/Contents/MacOS/jamfHelper"
+
+mgmtUser="$4"
+mgmtPass="$5"
+
+# Get the logged in user's password via a prompt.
+echo "Prompting $loggedInUser for their Mac password..."
+userPass="$(/bin/launchctl asuser "$loggedInUID" /usr/bin/osascript -e 'display dialog "Please enter the password you use to log in to your Mac:" default answer "" with title "'"${title//\"/\\\"}"'" giving up after 86400 with text buttons {"OK"} default button 1 with hidden answer' -e 'return text returned of result')"
+
+# Thanks to James Barclay (@futureimperfect) for this password validation loop.
+count="1"
+until /usr/bin/dscl /Search -authonly "$loggedInUser" "$userPass" &>/dev/null; do
+    (( count++ ))
+    echo "Prompting $CURRENT_USER for their Mac password (attempt $TRY)..."
+    userPass="$(/bin/launchctl asuser "$loggedInUID" /usr/bin/osascript -e 'display dialog "Sorry, that password was incorrect. Please try again:" default answer "" with title "'"${title//\"/\\\"}"'" giving up after 86400 with text buttons {"OK"} default button 1 with hidden answer' -e 'return text returned of result')"
+    if (( count >= 5 )); then
+        echo "[ERROR] Password prompt unsuccessful after 5 attempts. Displaying \"forgot password\" message..."
+        /bin/launchctl asuser "$loggedInUID" "$jamfHelper" -windowType "utility" -title "$title" -alignDescription natural -description "Sorry, you've entered an incorrect password $count times. If you have forgotten your password, please contact IT to help." -button1 'OK' -defaultButton 1 -startlaunchd &>/dev/null &
+        exit 1
+    fi
+done 
+echo "$loggedInUser's password was validated; continuing."
+
+
+# Generate plist
+maintPlist=$(plutil -convert xml1 -o - - <<EOF
+{
+    "AdditionalUsers": [
+        {
+            "Password": "$mgmtUser",
+            "Username": "$mgmtPass"
+        }
+    ],
+    "Password": "$userPass",
+    "Username": "$loggedInUser"
+}
+EOF
+)
+
+cat $maintPlist > /private/tmp/userToAdd.plist
+
+# Enables SecureToken for the admin account.
+enableSecureToken() {
+    sysadminctl -adminUser $loggedInUser -adminPassword $userPass -secureTokenOn $mgmtUser -password $mgmtPass
+}
+
+# Adds the currently logged in user to the list of FileVault enabled users.
+addUser() {
+    fdesetup add -i < /private/tmp/userToAdd.plist
+}
+
+# Enables FileVault using a Personal Recovery Key.
+enableFileVault() {
+    fdesetup enable -inputplist < /private/tmp/userToAdd.plist
+}
+
+# Update the preboot role volume's subject directory.
+updatePreboot() {
+    diskutil apfs updatePreboot /
+}
+
+# Deletes the PLIST containing the administrator and user credentials.
+cleanUp() {
+    rm /private/tmp/userToAdd.plist
+}
+
+enableSecureToken
+createPlist
+addUser
+enableFileVault
+updatePreboot
+cleanUp
+
+exit 0

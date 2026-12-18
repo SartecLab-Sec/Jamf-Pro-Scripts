@@ -1,0 +1,7 @@
+﻿#!/bin/sh
+
+U=`who |grep console| awk '{print $1}'`
+
+# remove current logged user admin rights
+
+dseditgroup -o edit -d $U -t user admin 

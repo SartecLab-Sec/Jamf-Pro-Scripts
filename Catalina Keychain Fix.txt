@@ -1,0 +1,14 @@
+﻿#!/bin/sh
+
+CURRENT_USER=$( scutil <<< "show State:/Users/ConsoleUser" | awk '/Name :/ && ! /loginwindow/ { print $3 }' )
+
+cat << EOF > "/tmp/keychains.sh"
+#!/bin/sh
+rm ~/Library/Keychains
+EOF
+
+su - "$CURRENT_USER" "/tmp/keychains.sh" 
+
+rm -f "/tmp/keychains.sh"
+
+exit 0

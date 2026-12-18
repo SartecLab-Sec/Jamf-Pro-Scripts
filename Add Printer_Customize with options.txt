@@ -1,0 +1,15 @@
+﻿#!/bin/bash
+ 
+# This payload-free package will configure a printer with the following options:
+ 
+# Printer Queue Name:  SOD_printing  ( change to your share queue name)
+# Printer Display Name:  Color_Printing
+# Printer Address:  lpd://server.local  (your full FDN server address)
+# Printer Driver:  /Library/Printers/PPDs/Contents/Resources/VersaLinkC9000.gz    ( your printer driver location/name)
+# Printer Sharing:  Disabled
+ 
+# Remove existing printer queue if one exists.
+# /usr/sbin/lpadmin -x SOD_printing
+ 
+# Add new printer queue with the specified options
+/usr/sbin/lpadmin -p "SOD_printing" -L "" -D "Color_Printing" -v "lpd://server.local" -P "/Library/Printers/PPDs/Contents/Resources/VersaLinkC9000.gz" -o "printer-is-shared=false" -E

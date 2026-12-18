@@ -1,0 +1,8 @@
+﻿#!/bin/bash
+
+hdiutil attach "/private/tmp/FinaleSetup.dmg"
+sleep 30
+installer -verbose -pkg /Volumes/Finale/Install\ Finale.pkg -target / -applyChoiceChangesXML "/private/tmp/silentInstallerChoices.plist" ;
+installer -verbose -pkg /Volumes/Finale/External/Garritan_ARIA_Player.pkg -target / ; 
+installer -verbose -pkg /Volumes/Finale/External/Garritan_Instruments_for_Finale.pkg -target /
+hdiutil detach /Volumes/Finale

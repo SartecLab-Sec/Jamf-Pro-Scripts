@@ -1,0 +1,5 @@
+﻿#!/bin/sh
+
+jamf removemdmprofile && sleep 5 && jamf mdm
+
+exit 0

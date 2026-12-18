@@ -1,0 +1,77 @@
+﻿#!/bin/sh
+
+# this script creates a guest account, ensures that it's visible at the login window and functional in all other ways. 
+# ensure that you've modified the english.lproj template folder to make the account look & feel as you prefer.
+
+# ---------------------------------------------------------
+#   Set all Variables
+# ---------------------------------------------------------
+
+#----- Standards
+SCRIPTNAME=$0
+Result=$?
+
+#----- Verbose error checking during execution
+set -u
+
+#----- Guest Account Variables
+user=guest
+GuestID="600"
+
+#--- Set Logging
+Log="/Library/Logs/guest/"
+if [ ! -d "${Log}" ];
+then
+    mkdir $Log
+    chown root:wheel $Log
+    chmod 777 $Log
+fi
+exec >> "${Log}"/com.guest.CreateGuestAccount.log 2>&1
+
+#----------------------------------------------------------
+#  Timestamp
+#----------------------------------------------------------
+echo "                                   "
+echo "###################################"
+echo "##### `date "+%A %m/%d/%Y %H:%M"`"
+echo "###################################"
+echo "                                   "
+
+#----------------------------------------------------------
+#  Script
+#----------------------------------------------------------
+
+# create guest account core attributes
+dscl . -create /Users/$user
+dscl . -create /Users/$user realname "${user}"
+dscl . -create /Users/$user RecordName "${user}"
+dscl . -create /Users/$user NFSHomeDirectory /Users/$user
+dscl . -passwd /Users/$user ''
+sleep 2
+dscl . -create /Users/$user AuthenticationHint ''
+dscl . -create /Users/$user UniqueID "${GuestID}"
+dscl . -create /Users/$user PrimaryGroupID "${GuestID}"
+dscl . -create /Users/$user shell /bin/bash
+dscl . -create /Users/$user dsAttrTypeNative:_defaultLanguage en
+dscl . -create /Users/$user dsAttrTypeNative:_guest true
+dscl . -create /Users/$user dsAttrTypeNative:_writers_defaultLanguage "${user}"
+dscl . -create /Users/$user dsAttrTypeNative:_writers_LinkedIdentity "${user}"
+dscl . -create /Users/$user dsAttrTypeNative:_writers_UserCertificate "${user}"
+echo "$user account has been created with the UID of $GuestID."
+
+# Enable guest account to show @ login window
+defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -bool true
+echo "$user account is now visible at login window."
+
+# Enable guest account functionality
+defaults write /Library/Preferences/com.apple.AppleFileServer guestAccess -bool true
+defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server AllowGuestAccess -bool true
+echo "$user account is now functional with core OS."
+
+#restart loginwindow
+killall loginwindow
+
+echo ""
+echo "$user account setup is now complete."
+
+exit 0

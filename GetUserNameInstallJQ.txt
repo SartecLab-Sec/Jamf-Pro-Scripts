@@ -1,0 +1,11 @@
+﻿#!/bin/bash
+
+#Retrieve the Currently Logged in User via zsh or bash
+
+loggedInUser=$(/bin/ls -l /dev/console | /usr/bin/awk '{ print $3 }')
+
+#Run a command in user context
+
+/usr/bin/su -l "$loggedInUser" -c "/opt/homebrew/bin/brew install jq“
+
+exit 0

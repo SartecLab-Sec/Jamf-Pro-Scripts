@@ -1,0 +1,23 @@
+﻿#!/bin/bash
+
+# Vendor supplied DMG file
+VendorDMG="getskype-macosx.dmg"
+
+# Download vendor supplied DMG file into /tmp/
+curl -L "http://www.skype.com/go/$VendorDMG" -o /tmp/$VendorDMG
+
+# Mount vendor supplied DMG File
+hdiutil attach /tmp/$VendorDMG -nobrowse
+
+# Copy contents of vendor supplied DMG file to /Applications/
+# Preserve all file attributes and ACLs
+cp -pR "/Volumes/Skype/Skype.app" /Applications/
+
+# Identify the correct mount point for the vendor supplied DMG file 
+AppDMG="$(hdiutil info | grep "/Volumes/Skype" | awk '{ print $1 }')"
+
+# Unmount the vendor supplied DMG file
+hdiutil detach $AppDMG
+
+# Remove the downloaded vendor supplied DMG file
+rm -f /tmp/$VendorDMG

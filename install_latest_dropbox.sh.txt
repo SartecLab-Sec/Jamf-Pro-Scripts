@@ -1,0 +1,18 @@
+﻿#!/bin/bash
+
+curl -L "https://www.dropbox.com/download?type=full&os=mac" -o /tmp/dropbox.dmg
+
+hdiutil attach /tmp/dropbox.dmg -nobrowse
+
+cp -pR "/Volumes/Dropbox Offline Installer/Dropbox.app" /Applications/
+
+# Identify the correct mount point for the vendor supplied DMG file 
+DropboxDMG="$(hdiutil info | grep "/Volumes/Dropbox" | awk '{ print $1 }')"
+
+# Unmount the vendor supplied DMG file
+hdiutil detach $DropboxDMG
+
+# Remove the downloaded vendor supplied DMG file
+rm -f /tmp/dropbox.dmg
+
+exit 0

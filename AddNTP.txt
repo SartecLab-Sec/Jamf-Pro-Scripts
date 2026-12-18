@@ -1,0 +1,6 @@
+﻿#!/bin/bash
+ 
+NTPServer="10.4.41.20"
+	/usr/sbin/systemsetup -setnetworktimeserver "$NTPServer"
+	/usr/sbin/systemsetup -setusingnetworktime on
+    exit 0

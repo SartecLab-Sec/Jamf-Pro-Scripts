@@ -1,0 +1,13 @@
+﻿#!/bin/sh
+/usr/local/bin/dockutil --remove all --no-restart --allhomes
+
+sleep 2
+
+/usr/local/bin/dockutil --add "/Applications" --allhomes
+/usr/local/bin/dockutil --add "/Users/music/Downloads" --allhomes
+
+sleep 2
+
+killall Dock
+
+sleep 2

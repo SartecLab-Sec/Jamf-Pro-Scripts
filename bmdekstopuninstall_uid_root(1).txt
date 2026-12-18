@@ -1,0 +1,21 @@
+﻿#!/bin/sh
+
+# LaunchDaemon jobs are only visible to the root user, so they must be
+# removed by launchctl running as root.  Since launchctl ignores the
+# effective user ID, this script with uid root, euid root is the appropriate
+# place to unload LaunchDaemons.
+for LABEL in com.blackmagic-design.streaming.BMDStreamingServer \
+             com.blackmagic-design.DesktopVideoFirmwareUpdater \
+             com.blackmagic-design.BlackmagicDaemon \
+             com.blackmagic-design.DeckLinkStartup \
+             com.blackmagic-design.IntensityStartup \
+             com.blackmagic-design.desktopvideo.XPCService
+do
+	PLIST=/Library/LaunchDaemons/$LABEL.plist
+	[ -f $PLIST ] && /bin/launchctl unload $PLIST
+   	/bin/rm -rf $PLIST
+done
+
+/usr/bin/open -Wn "/Applications/Blackmagic Desktop Video/Desktop Video Setup.app/Contents/MacOS/Blackmagic Desktop Video Driver Extension.app" --args deactivate --retries 2
+/bin/rm -rf /Applications/Blackmagic\ Desktop\ Video
+kextcache -invalidate /

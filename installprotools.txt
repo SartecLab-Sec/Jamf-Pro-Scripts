@@ -1,0 +1,6 @@
+﻿#!/bin/bash
+
+sudo installer -pkg /tmp/ipt.pkg -tgt / -verbose;
+
+exit 0
+

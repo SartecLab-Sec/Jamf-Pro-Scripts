@@ -1,0 +1,23 @@
+﻿#!/bin/sh
+
+# Vendor supplied DMG file
+VendorDMG="Discord.dmg"
+
+# Download vendor supplied DMG file into /tmp/
+curl -L "https://discord.com/api/download?platform=osx" -o /tmp/$VendorDMG
+
+# Mount vendor supplied DMG File
+hdiutil attach /tmp/$VendorDMG -nobrowse
+
+# Copy contents of vendor supplied DMG file to /Applications/
+# Preserve all file attributes and ACLs
+cp -pR "/Volumes/Discord/Discord.app" /Applications/
+
+# Identify the correct mount point for the vendor supplied DMG file 
+DiscordDMG="$(hdiutil info | grep "/Volumes/Discord" | awk '{ print $1 }')"
+
+# Unmount the vendor supplied DMG file
+hdiutil detach $DiscordDMG
+
+# Remove the downloaded vendor supplied DMG file
+rm -f /tmp/$VendorDMG
